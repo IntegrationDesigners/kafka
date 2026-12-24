@@ -1,0 +1,12 @@
+# Copy to cloud.properties (gitignored) and fill in. Never commit real keys.
+# Cluster bootstrap endpoint: Confluent Cloud > Cluster > Cluster settings
+bootstrap.servers=pkc-xxxxx.region.provider.confluent.cloud:9092
+security.protocol=SASL_SSL
+sasl.mechanism=PLAIN
+sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username='<KAFKA_API_KEY>' password='<KAFKA_API_SECRET>';
+client.dns.lookup=use_all_dns_ips
+
+# Schema Registry (used from module 02; the Kafka clients ignore these with a warning in earlier modules)
+# schema.registry.url=https://psrc-xxxxx.region.provider.confluent.cloud
+# basic.auth.credentials.source=USER_INFO
+# basic.auth.user.info=<SR_API_KEY>:<SR_API_SECRET>
