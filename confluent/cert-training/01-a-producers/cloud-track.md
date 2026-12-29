@@ -1,4 +1,4 @@
-# Cloud track: Module 01
+# Cloud track: Module 01-a
 
 Same code, different connection settings. Set up `config/cloud.properties` as described in [Module 00's Cloud track](../00-fundamentals/cloud-track.md). The file is gitignored: never paste keys anywhere else.
 
@@ -10,6 +10,7 @@ Same code, different connection settings. Set up `config/cloud.properties` as de
 | 02 | See below. Part C (shrinking the ISR) is not possible. |
 | 03 | Part A works. Part B (stopping the leader) is not possible. |
 | 04 | Works unchanged. |
+| 05 | Works, with the changes below. Parts C and D only need client processes, so they run on Cloud too. |
 
 ## Lab 02 on Cloud
 * `kafka-producer-perf-test` runs against Cloud if you give it the client settings. One way is to copy the file into a container, run it, and delete it again:
@@ -33,6 +34,12 @@ cd confluent/cert-training/java
 mvn -q compile exec:java "-Dexec.mainClass=training.module01.CompressionBench" "-Dexec.args=orders-compression" "-Dconfig=../config/cloud.properties"
 ```
 Compare the **ratio** column with your local run (it should be nearly identical, since it depends on your data). Then think about what changes: the network is now the internet, and data transfer is a cost factor on Cloud, so fewer bytes sent has a direct benefit.
+
+## Lab 05 on Cloud
+* Create `orders-tx` and `payments-tx` in the console or with the Confluent CLI (1 partition each).
+* Run the Java producer with `-Dconfig=../config/cloud.properties` added to the `java` command, for example `java -Dconfig=../config/cloud.properties -cp $cp training.module01.TransactionalOrderProducer order-service-1 commit`. Transactions are part of the Kafka protocol, so the code is the same.
+* For Part B, read the topic with the console consumer in the container as in Lab 02, adding `--consumer.config /tmp/cloud.properties` and `--isolation-level read_committed` (then `read_uncommitted`). The end-offset command (`GetOffsetShell`) needs `--command-config /tmp/cloud.properties`. Delete the copied file afterwards.
+* Part C (blocked `read_committed` readers) and Part D (fencing) behave as they do locally. You cannot inspect `__transaction_state`, since the cluster is managed.
 
 ## Clean up
 Delete the topics you created. Delete the cluster when you finish the course.

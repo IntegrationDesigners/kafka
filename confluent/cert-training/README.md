@@ -27,8 +27,8 @@ Hands-on exercises, in Java, that prepare a developer for the Confluent develope
 | # | Module | Levels | Status |
 |---|---|---|---|
 | 00 | [Fundamentals](./00-fundamentals/): topics, partitions, replication, ISR, offsets | 1, 2, 3 | Ready |
-| 01 | [Producers](./01-producers-consumers/): idempotence and config conflicts, acks and `min.insync.replicas`, batching and ordering on retry, compression | 2, 3 | Ready |
-| 01b | Consumers: groups, rebalancing, offset commits, delivery semantics, transactions | 1, 2, 3 | Planned |
+| 01-a | [Producers](./01-a-producers/): idempotence and config conflicts, acks and `min.insync.replicas`, batching and ordering on retry, compression, transactions | 2, 3 | Ready |
+| 01-b | [Consumers](./01-b-consumers/): groups, assignment, rebalancing, offset commits, poison pills and DLQ, `read_committed` | 1, 2, 3 | Theory ready, labs not written |
 | 02 | [Schema Registry](./02-schema-registry/): Avro, compatibility modes, schema evolution | 2, 3 | Planned |
 | 03 | [Kafka Connect](./03-kafka-connect/): source and sink connectors, converters, SMTs, DLQ | 1, 2, 3 | Planned |
 | 04 | [Kafka Streams and ksqlDB](./04-kafka-streams-ksqldb/): KStream/KTable, joins, windows, state | 2, 3 | Planned |

@@ -33,7 +33,7 @@ Common safe combination: RF=3, `min.insync.replicas=2`, `acks=all`. It tolerates
 * `cleanup.policy=delete` (default): old segments are deleted after `retention.ms` or when the log exceeds `retention.bytes`.
 * `cleanup.policy=compact`: Kafka keeps at least the **latest value per key**. A record with a key and a `null` value (a **tombstone**) removes that key after compaction. Compaction is not instant, and the active segment is never compacted.
 
-## Consumer groups (preview for module 01)
+## Consumer groups (preview for module 01-b)
 Within one group, each partition is read by at most one consumer. More consumers than partitions means some sit idle.
 
 ## Extra info on how keys work and Murmur2

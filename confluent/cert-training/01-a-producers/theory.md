@@ -34,6 +34,29 @@ Rule of thumb: *explicit true plus conflict fails loudly; unset plus conflict de
 * **With idempotence:** sequence numbers let the broker reject duplicates and keep order, with up to 5 in flight.
 * Old advice "set in-flight to 1 to keep order" still works but costs throughput. Idempotence is the better answer.
 
+## Transactions
+Idempotence stops duplicates **within one partition and one producer session**. A transaction goes further: writes to **several partitions and topics** become visible together, or not at all.
+
+* **Enabling it:** set a `transactional.id`. That implies `enable.idempotence=true`, so the same required settings apply. A transactional producer with `acks=1` fails at creation with `ConfigException: Cannot set a transactional.id without also enabling idempotence.`
+* **The calls, in order:** `initTransactions()` once, then for every transaction `beginTransaction()`, the `send(...)` calls, and `commitTransaction()` or `abortTransaction()`.
+* **`initTransactions()`** registers the `transactional.id` with the **transaction coordinator** (a broker, found through the internal topic `__transaction_state`). It also finishes or aborts any transaction a previous producer with that id left open, and **fences** that producer.
+* **Fencing:** a newer producer with the same `transactional.id` gets a higher epoch. The older one (a "zombie") fails with `ProducerFencedException` on its next call. So the id must be **stable for one logical producer across restarts**, and **different** for instances that run at the same time.
+* **Fatal vs abortable:** `ProducerFencedException`, `OutOfOrderSequenceException` and `AuthorizationException` mean you must close the producer. Any other `KafkaException` means call `abortTransaction()` and retry.
+* **`transaction.timeout.ms`** (producer, default 60,000 ms): the coordinator aborts a transaction that is open longer than this. The broker caps it with `transaction.max.timeout.ms`.
+* **Control markers:** commit and abort each write a marker record to every partition the transaction touched. Markers take offsets, so offsets have gaps and the end offset is higher than the number of visible records.
+* **`__transaction_state`** is replicated like any topic: `transaction.state.log.replication.factor` defaults to 3 and `transaction.state.log.min.isr` to 2. A one-broker test cluster must lower both, or transactions hang.
+
+### What a consumer sees (`isolation.level`)
+| `isolation.level` | Committed | Aborted | Open (undecided) | Non-transactional |
+|---|---|---|---|---|
+| `read_uncommitted` (**default**) | yes | **yes** | **yes** | yes |
+| `read_committed` | yes | no | no, and nothing after it | yes |
+
+A `read_committed` consumer reads only up to the **last stable offset (LSO)**: the first offset of the earliest still-open transaction. One open transaction therefore holds back every later record in that partition, even records that other producers already committed. This is why transactions should be short.
+
+### Exactly-once, honestly
+A transaction alone is **atomic writes**, not end-to-end exactly-once. For a consume-transform-produce application, exactly-once needs three things together: the producer is transactional, the consumed offsets are committed **inside the same transaction** (`sendOffsetsToTransaction`), and downstream consumers use `read_committed`. Consumer-side details are in [Module 01-b Consumers](../01-b-consumers/).
+
 ## Batching: `linger.ms` and `batch.size`
 * The producer collects records per partition into a batch and sends it when the batch is **full** (`batch.size`, bytes) **or** `linger.ms` has passed, whichever happens first.
 * `linger.ms=0` (default in 3.x): send as soon as possible. Lowest latency, smallest batches, more requests.
