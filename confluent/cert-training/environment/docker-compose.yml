@@ -1,8 +1,9 @@
-# 3-node KRaft cluster (each node is broker + controller) plus Kafdrop.
+# 3-node KRaft cluster (each node is broker + controller), Schema Registry and Kafdrop.
 # Three nodes are needed for the replication / ISR labs. Never stop more than ONE node at a time:
 # with two nodes down the KRaft controller quorum is lost and the cluster stops making progress.
 #
 # From inside a container use kafka-1:29092. From your machine use localhost:19092, :29092, :39092.
+# Schema Registry (module 02): http://localhost:8081 from your machine, http://schema-registry:8081 from a container.
 x-kafka-common: &kafka-common
   image: confluentinc/cp-kafka:7.6.0
   environment: &kafka-env
@@ -54,6 +55,22 @@ services:
       KAFKA_NODE_ID: 3
       KAFKA_LISTENERS: 'PLAINTEXT://kafka-3:29092,CONTROLLER://kafka-3:29093,PLAINTEXT_HOST://0.0.0.0:9092'
       KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka-3:29092,PLAINTEXT_HOST://localhost:39092'
+
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.6.0
+    hostname: schema-registry
+    container_name: schema-registry
+    ports:
+      - "8081:8081"
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: 'http://0.0.0.0:8081'
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: 'kafka-1:29092,kafka-2:29092,kafka-3:29092'
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: 3
+    depends_on:
+      - kafka-1
+      - kafka-2
+      - kafka-3
 
   kafdrop:
     image: obsidiandynamics/kafdrop:4.0.0

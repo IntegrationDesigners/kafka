@@ -29,7 +29,7 @@ Hands-on exercises, in Java, that prepare a developer for the Confluent develope
 | 00 | [Fundamentals](./00-fundamentals/): topics, partitions, replication, ISR, offsets | 1, 2, 3 | Ready |
 | 01-a | [Producers](./01-a-producers/): idempotence and config conflicts, acks and `min.insync.replicas`, batching and ordering on retry, compression, transactions | 2, 3 | Ready |
 | 01-b | [Consumers](./01-b-consumers/): groups, assignment, rebalancing, offset commits, poison pills and DLQ, `read_committed` | 1, 2, 3 | Ready: theory, 4 labs, quiz, solutions, Cloud track (Cloud track not run on real Cloud) |
-| 02 | [Schema Registry](./02-schema-registry/): Avro, compatibility modes, schema evolution | 2, 3 | Planned |
+| 02 | [Schema Registry](./02-schema-registry/): Avro, subjects, compatibility modes, schema evolution, wire format | 2, 3 | Ready: theory, 3 labs, quiz, solutions, Cloud track (not run against a live registry or on real Cloud) |
 | 03 | [Kafka Connect](./03-kafka-connect/): source and sink connectors, converters, SMTs, DLQ | 1, 2, 3 | Planned |
 | 04 | [Kafka Streams and ksqlDB](./04-kafka-streams-ksqldb/): KStream/KTable, joins, windows, state | 2, 3 | Planned |
 | 05 | [Operations, security, testing](./05-ops-security-testing/): SASL, ACLs, metrics, testing | 2, 3 | Planned |
@@ -41,7 +41,7 @@ Hands-on exercises, in Java, that prepare a developer for the Confluent develope
 
 ```
 cert-training/
-├── environment/     docker-compose.yml (3 KRaft brokers + Kafdrop) and setup.md
+├── environment/     docker-compose.yml (3 KRaft brokers + Schema Registry + Kafdrop) and setup.md
 ├── config/          local.properties, cloud.properties.example (cloud.properties is gitignored)
 ├── java/            one Maven project; each module has a package (training.module00, ...)
 ├── NN-topic/        theory.md, lab-NN.md, quiz.md, cloud-track.md, solutions/

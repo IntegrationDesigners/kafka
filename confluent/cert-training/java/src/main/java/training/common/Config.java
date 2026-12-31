@@ -19,4 +19,11 @@ public final class Config {
         }
         return props;
     }
+
+    /** Like {@link #load()}, plus the Schema Registry URL (local default http://localhost:8081). Used from module 02. */
+    public static Properties loadWithRegistry() throws IOException {
+        Properties props = load();
+        props.putIfAbsent("schema.registry.url", "http://localhost:8081");
+        return props;
+    }
 }
